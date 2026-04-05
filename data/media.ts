@@ -63,35 +63,29 @@ const GALLERY_YAHROM: string[] = [
   "/gallery/yahrom/photo_9_2026-04-04_12-52-56.jpg",
 ];
 
-const FILES_FAHVERK = [
-  "11.mp4",
-  "fahverk1.mp4",
-  "fahverk2.mp4",
-] as const;
+const FILES_FAHVERK = ["fahverk1.mp4", "fahverk2.mp4", "11.mp4"] as const;
 
 const FILES_KROVLYA = [
-  "IMG_4556.mp4",
-  "IMG_6182.mp4",
-  "IMG_6291.MP4",
   "IMG_8361.mp4",
+  "IMG_6182.mp4",
+  "IMG_4556.mp4",
+  "IMG_6291.MP4",
 ] as const;
 
 const FILES_POLUOSTROV = [
-  "IMG_5537.mp4",
+  "IMG_8768.mp4",
+  "IMG_8736.mp4",
   "IMG_5550.mp4",
   "IMG_5637.mp4",
-  "IMG_5638.mp4",
   "IMG_5743.mp4",
-  "IMG_8736.mp4",
-  "IMG_8768.mp4",
 ] as const;
 
-const FILES_SHEMYAKINO = ["IMG_7395.mp4", "IMG_8919.mp4"] as const;
+const FILES_SHEMYAKINO = ["IMG_8919.mp4", "IMG_7395.mp4"] as const;
 
 const FILES_YAHROM = [
-  "IMG_1451.mp4",
   "IMG_2207.mp4",
   "IMG_2211.mp4",
+  "IMG_1451.mp4",
   "IMG_9264.mp4",
   "IMG_9571.mp4",
   "IMG_9643.mp4",
