@@ -53,12 +53,15 @@ export function GallerySection() {
               <div key={project.id} className={styles.objectBlock}>
                 <div className={styles.shell}>
                   <h3 className={styles.objectTitle}>
-                    Объект «{project.title}»
+                    {project.plainHeading
+                      ? project.title
+                      : `Объект «${project.title}»`}
                   </h3>
                 </div>
                 <GalleryObjectSlider
                   projectId={project.id}
                   title={project.title}
+                  plainHeading={project.plainHeading}
                   images={project.images}
                 />
               </div>

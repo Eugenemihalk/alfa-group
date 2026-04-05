@@ -17,6 +17,7 @@ const LOOP_MIN_SLIDES = 5;
 type Props = {
   projectId: string;
   projectTitle: string;
+  plainHeading?: boolean;
   videos: ProjectVideo[];
 };
 
@@ -37,11 +38,13 @@ function usePrefersReducedMotion(): boolean {
 export function VideoObjectSlider({
   projectId,
   projectTitle,
+  plainHeading,
   videos,
 }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const swiperRef = useRef<SwiperType | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [failedVideo, setFailedVideo] = useState<Record<number, boolean>>({});
   const prefersReducedMotion = usePrefersReducedMotion();
 
   const n = videos.length;
@@ -57,7 +60,9 @@ export function VideoObjectSlider({
     });
   }, []);
 
-  const label = `Видео объекта «${projectTitle}»`;
+  const label = plainHeading
+    ? `Видео: ${projectTitle}`
+    : `Видео объекта «${projectTitle}»`;
 
   return (
     <div
@@ -102,25 +107,29 @@ export function VideoObjectSlider({
           <SwiperSlide key={`${projectId}-video-${i}`}>
             <div className={styles.slideCard}>
               <div className={styles.slideInner}>
-                <video
-                  className={styles.video}
-                  controls
-                  playsInline
-                  preload="none"
-                  poster={v.poster}
-                  title={v.title}
-                  onPlay={() => swiperRef.current?.autoplay?.stop()}
-                  onEnded={() => swiperRef.current?.autoplay?.start()}
-                >
-                  <source
-                    src={v.src}
-                    type={
-                      /\.mov$/i.test(v.src)
-                        ? "video/quicktime"
-                        : "video/mp4"
+                {failedVideo[i] ? (
+                  <div className={styles.unsupported}>
+                    <p className={styles.unsupportedText}>
+                      Ошибка загрузки видео. Попробуйте обновить страницу или
+                      открыть сайт с другого устройства.
+                    </p>
+                  </div>
+                ) : (
+                  <video
+                    className={styles.video}
+                    controls
+                    playsInline
+                    preload={i === activeIndex ? "auto" : "none"}
+                    title={v.title}
+                    onPlay={() => swiperRef.current?.autoplay?.stop()}
+                    onEnded={() => swiperRef.current?.autoplay?.start()}
+                    onError={() =>
+                      setFailedVideo((prev) => ({ ...prev, [i]: true }))
                     }
-                  />
-                </video>
+                  >
+                    <source src={v.src} type="video/mp4" />
+                  </video>
+                )}
               </div>
               <p className={styles.slideCaption}>{v.title}</p>
             </div>

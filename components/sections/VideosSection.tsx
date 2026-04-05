@@ -53,12 +53,15 @@ export function VideosSection() {
               <div key={project.id} className={styles.objectBlock}>
                 <div className={styles.shell}>
                   <h3 className={styles.objectTitle}>
-                    Объект «{project.title}»
+                    {project.plainHeading
+                      ? project.title
+                      : `Объект «${project.title}»`}
                   </h3>
                 </div>
                 <VideoObjectSlider
                   projectId={project.id}
                   projectTitle={project.title}
+                  plainHeading={project.plainHeading}
                   videos={project.videos}
                 />
               </div>

@@ -9,6 +9,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 
 import "swiper/css";
 
+import { GalleryLightbox } from "@/components/gallery/GalleryLightbox";
 import styles from "./GalleryObjectSlider.module.css";
 
 const AUTOPLAY_DELAY_MS = 3000;
@@ -18,6 +19,7 @@ const LOOP_MIN_SLIDES = 5;
 type Props = {
   projectId: string;
   title: string;
+  plainHeading?: boolean;
   images: string[];
 };
 
@@ -35,9 +37,15 @@ function usePrefersReducedMotion(): boolean {
   return reduced;
 }
 
-export function GalleryObjectSlider({ projectId, title, images }: Props) {
+export function GalleryObjectSlider({
+  projectId,
+  title,
+  plainHeading,
+  images,
+}: Props) {
   const swiperRef = useRef<SwiperType | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const prefersReducedMotion = usePrefersReducedMotion();
 
   const n = images.length;
@@ -47,7 +55,9 @@ export function GalleryObjectSlider({ projectId, title, images }: Props) {
   const enableAutoplay =
     n > 1 && !prefersReducedMotion;
 
-  const label = `Фотографии объекта «${title}»`;
+  const label = plainHeading
+    ? `Фотографии: ${title}`
+    : `Фотографии объекта «${title}»`;
 
   return (
     <div
@@ -88,16 +98,22 @@ export function GalleryObjectSlider({ projectId, title, images }: Props) {
       >
         {images.map((src, i) => (
           <SwiperSlide key={`${projectId}-${i}`}>
-            <div className={styles.slideInner}>
+            <button
+              type="button"
+              className={styles.slideInner}
+              onClick={() => setLightboxIndex(i)}
+              aria-label={`Открыть фото ${i + 1} крупно`}
+            >
               <Image
                 src={encodeURI(src)}
-                alt={`${title}, фото ${i + 1} из ${n}`}
+                alt=""
                 fill
                 className={styles.image}
                 sizes="(min-width: 1024px) min(56rem, 82vw), 82vw"
                 priority={i === 0}
+                aria-hidden
               />
-            </div>
+            </button>
           </SwiperSlide>
         ))}
       </Swiper>
@@ -124,6 +140,17 @@ export function GalleryObjectSlider({ projectId, title, images }: Props) {
             <CaretRight className={styles.navIcon} weight="bold" aria-hidden />
           </button>
         </div>
+      ) : null}
+
+      {lightboxIndex !== null ? (
+        <GalleryLightbox
+          key={`${projectId}-${lightboxIndex}`}
+          projectId={projectId}
+          title={title}
+          images={images}
+          startIndex={lightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+        />
       ) : null}
     </div>
   );
