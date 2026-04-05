@@ -6,6 +6,8 @@ export const SERVICE_IMAGES = {
 export type ProjectVideo = {
   src: string;
   title: string;
+  /** Всегда без звука в плеере (атрибут `muted`). */
+  muted?: boolean;
 };
 
 export type ProjectMedia = {
@@ -21,10 +23,34 @@ function titleFromFilename(file: string): string {
   return base.replace(/_/g, " ");
 }
 
+/** Имена файлов (без пути), для которых звук принудительно выключен. */
+const VIDEOS_FORCE_MUTED = new Set(
+  [
+    "fahverk1.mp4",
+    "fahverk2.mp4",
+    "11.mp4",
+    "IMG_5743.mp4",
+    "IMG_8736.mp4",
+    "IMG_8768.mp4",
+    "IMG_7395.mp4",
+    "IMG_2207.mp4",
+    "IMG_2211.mp4",
+    "IMG_1451.mp4",
+    "IMG_9264.mp4",
+    "IMG_9571.mp4",
+    "IMG_9643.mp4",
+  ].map((f) => f.toLowerCase()),
+);
+
+function isForceMutedFilename(file: string): boolean {
+  return VIDEOS_FORCE_MUTED.has(file.toLowerCase());
+}
+
 function videosFromFolder(folder: string, files: string[]): ProjectVideo[] {
   return files.map((file) => ({
     src: `/videos/${folder}/${file}`,
     title: titleFromFilename(file),
+    ...(isForceMutedFilename(file) ? { muted: true as const } : {}),
   }));
 }
 
@@ -94,16 +120,22 @@ const FILES_YAHROM = [
 /** Галерея и видео по объектам. */
 export const PROJECTS_MEDIA: ProjectMedia[] = [
   {
+    id: "yahrom",
+    title: "Яхрома",
+    images: GALLERY_YAHROM,
+    videos: videosFromFolder("yahrom", [...FILES_YAHROM]),
+  },
+  {
     id: "fahverk",
     title: "Фахверк",
     images: GALLERY_FAHVERK,
     videos: videosFromFolder("fahverk", [...FILES_FAHVERK]),
   },
   {
-    id: "yahrom",
-    title: "Яхрома",
-    images: GALLERY_YAHROM,
-    videos: videosFromFolder("yahrom", [...FILES_YAHROM]),
+    id: "poluostrov",
+    title: "Полуостров",
+    images: [],
+    videos: videosFromFolder("poluostrov", [...FILES_POLUOSTROV]),
   },
   {
     id: "krovlya",
@@ -111,12 +143,6 @@ export const PROJECTS_MEDIA: ProjectMedia[] = [
     plainHeading: true,
     images: GALLERY_KROVLYA,
     videos: videosFromFolder("krovlya", [...FILES_KROVLYA]),
-  },
-  {
-    id: "poluostrov",
-    title: "Полуостров",
-    images: [],
-    videos: videosFromFolder("poluostrov", [...FILES_POLUOSTROV]),
   },
   {
     id: "shemyakino",

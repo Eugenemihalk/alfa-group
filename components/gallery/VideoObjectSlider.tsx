@@ -119,12 +119,24 @@ export function VideoObjectSlider({
                     className={styles.video}
                     controls
                     playsInline
+                    muted={Boolean(v.muted)}
                     preload={i === activeIndex ? "auto" : "none"}
                     title={v.title}
                     onPlay={() => swiperRef.current?.autoplay?.stop()}
                     onEnded={() => swiperRef.current?.autoplay?.start()}
                     onError={() =>
                       setFailedVideo((prev) => ({ ...prev, [i]: true }))
+                    }
+                    onVolumeChange={
+                      v.muted
+                        ? (e) => {
+                            const el = e.currentTarget;
+                            if (!el.muted || el.volume > 0) {
+                              el.muted = true;
+                              el.volume = 0;
+                            }
+                          }
+                        : undefined
                     }
                   >
                     <source src={v.src} type="video/mp4" />
